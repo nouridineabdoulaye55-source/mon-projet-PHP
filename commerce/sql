@@ -1,0 +1,36 @@
+-- Créer la base de données
+CREATE DATABASE IF NOT EXISTS projet CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE projet;
+
+-- Table agent (utilisateurs)
+CREATE TABLE IF NOT EXISTS agent (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    adresse TEXT NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table demande_emploi
+CREATE TABLE IF NOT EXISTS demande_emploi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    poste VARCHAR(255) NOT NULL,
+    date_naissance DATE NOT NULL,
+    age INT NOT NULL,
+    statut_age ENUM('mineur', 'majeur') NOT NULL,
+    experience TEXT,
+    motivation TEXT NOT NULL,
+    statut ENUM('en_attente', 'accepte', 'refuse') DEFAULT 'en_attente',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES agent(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Index pour améliorer les performances
+CREATE INDEX idx_email ON agent(email);
+CREATE INDEX idx_user_id ON demande_emploi(user_id);
+CREATE INDEX idx_statut_age ON demande_emploi(statut_age);
